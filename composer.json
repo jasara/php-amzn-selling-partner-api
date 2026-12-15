@@ -26,11 +26,11 @@
     "prefer-stable": true,
     "require": {
         "php": "^8.3",
-        "guzzlehttp/guzzle": "^7.4",
+        "guzzlehttp/guzzle": "^7.4 || ^8.7",
         "aws/aws-sdk-php": "^3.199",
         "illuminate/http": "^12.0 || ^13.0",
         "vlucas/phpdotenv": "^5.3",
-        "brick/money": "^0.10 || ^0.11 || ^0.12 || ^0.13",
+        "brick/money": "^0.10 || ^0.11 || ^0.12 || ^0.13 || ^0.15",
         "illuminate/support": "^12.0 || ^13.0",
         "illuminate/validation": "^12.0 || ^13.0",
         "php-units-of-measure/php-units-of-measure": "^2.1",
