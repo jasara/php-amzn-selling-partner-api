@@ -20,6 +20,7 @@ use Jasara\AmznSPA\Data\Responses\BaseResponse;
 use Jasara\AmznSPA\Data\Responses\CatalogItems\v20220401\GetCatalogItemResponse;
 use Jasara\AmznSPA\Data\Responses\ErrorListResponse;
 use Jasara\AmznSPA\Data\Responses\FulfillmentInbound\v0\CreateInboundShipmentPlanResponse;
+use Jasara\AmznSPA\Data\Responses\ListingsItems\GetListingsItemResponse;
 use Jasara\AmznSPA\Data\Responses\MerchantFulfillment\GetShipmentResponse;
 use Jasara\AmznSPA\Data\Responses\Reports\GetReportDocumentResponse;
 use Jasara\AmznSPA\Data\RestrictedDataToken;
@@ -364,6 +365,17 @@ class AmznSPAHttpTest extends UnitTestCase
         $this->assertNotNull($response->metadata->amzn_request_id);
         $this->assertNotNull($response->metadata->jasara_notes);
         $this->assertStringContainsString('The Seller ID for this Seller is not valid.', $response->metadata->jasara_notes);
+    }
+
+    public function testRawBodyIsSetOnResponsesThatKeepIt()
+    {
+        [$config] = $this->setupConfigWithFakeHttp('listings-items/get-listings-item');
+
+        $amzn = new AmznSPA($config);
+        $response = $amzn->listings_items->getListingsItem(Str::random(), 'SKU-1', ['ATVPDKIKX0DER']);
+
+        $this->assertInstanceOf(GetListingsItemResponse::class, $response);
+        $this->assertSame($this->loadHttpStub('listings-items/get-listings-item'), json_decode($response->getRawBody(), true));
     }
 
     public function testDelete()
