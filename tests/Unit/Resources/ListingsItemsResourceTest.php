@@ -2,6 +2,7 @@
 
 namespace Jasara\AmznSPA\Tests\Unit\Resources;
 
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Str;
 use Jasara\AmznSPA\AmznSPA;
@@ -52,6 +53,43 @@ class ListingsItemsResourceTest extends UnitTestCase
 
             return true;
         });
+    }
+
+    #[TestWith(['{"sku":"SKU-1","attributes":{"merchant_suggested_asin":[{"value":"B000000001","marketplace_id":"ATVPDKIKX0DER"}]}}', true])]
+    #[TestWith(['{"sku":"SKU-1","attributes":{"merchant_suggested_asin":{"0":{"value":"B000000001","marketplace_id":"ATVPDKIKX0DER"}}}}', false])]
+    public function testGetListingsItemRawAttributesKeepObjectsDistinctFromLists(string $body, bool $is_list)
+    {
+        $http = new Factory;
+        $http->fake(['*' => $http->response($body, 200, ['x-amzn-RequestId' => Str::random()])]);
+        $config = $this->setupMinimalConfig('ATVPDKIKX0DER', $http);
+
+        $amzn = new AmznSPA($config);
+        $response = $amzn->listings_items->getListingsItem(
+            seller_id: Str::random(),
+            sku: 'SKU-1',
+            marketplace_ids: ['ATVPDKIKX0DER'],
+        );
+
+        $this->assertInstanceOf(GetListingsItemResponse::class, $response);
+
+        // The existing associative `attributes` array keeps its shape, so both bodies look the same there.
+        $this->assertSame([
+            'merchant_suggested_asin' => [
+                ['value' => 'B000000001', 'marketplace_id' => 'ATVPDKIKX0DER'],
+            ],
+        ], $response->item->attributes);
+
+        $this->assertSame($body, $response->getRawBody());
+
+        $merchant_suggested_asin = $response->getRawAttributes()->merchant_suggested_asin;
+        if ($is_list) {
+            $this->assertIsArray($merchant_suggested_asin);
+            $this->assertTrue(array_is_list($merchant_suggested_asin));
+            $this->assertSame('B000000001', $merchant_suggested_asin[0]->value);
+        } else {
+            $this->assertInstanceOf(\stdClass::class, $merchant_suggested_asin);
+            $this->assertSame('B000000001', $merchant_suggested_asin->{'0'}->value);
+        }
     }
 
     public function testPutListingsItem()
