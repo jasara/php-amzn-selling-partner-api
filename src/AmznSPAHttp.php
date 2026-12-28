@@ -16,6 +16,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Jasara\AmznSPA\Constants\JasaraNotes;
+use Jasara\AmznSPA\Contracts\KeepsRawBody;
 use Jasara\AmznSPA\Data\Requests\Tokens\CreateRestrictedDataTokenRequest;
 use Jasara\AmznSPA\Data\Responses\BaseResponse;
 use Jasara\AmznSPA\Data\Responses\ErrorListResponse;
@@ -580,6 +581,10 @@ class AmznSPAHttp
             }
 
             $mapped_response->setMetadata($this->getMetaData($response));
+
+            if ($mapped_response instanceof KeepsRawBody) {
+                $mapped_response->setRawBody($response->body());
+            }
 
             return $mapped_response;
         }
