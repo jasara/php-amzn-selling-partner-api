@@ -8,6 +8,9 @@ use ReflectionProperty;
 
 trait ToArray
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         $class = new ReflectionClass(static::class);
