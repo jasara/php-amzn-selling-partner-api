@@ -4,6 +4,9 @@ namespace Jasara\AmznSPA\Data\Base;
 
 use Illuminate\Contracts\Support\Arrayable;
 
+/**
+ * @implements Arrayable<string, mixed>
+ */
 class Data implements Arrayable
 {
     use ToArrayObject;
